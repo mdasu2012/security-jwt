@@ -1,17 +1,18 @@
 package com.example.catalog_service.controller;
 
 import com.example.catalog_service.entity.Orders;
+import com.example.catalog_service.entity.Permissions;
 import com.example.catalog_service.repository.OrdeRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
 
 
 @RestController
@@ -35,13 +36,35 @@ public class CatalogController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ORDER_READ')")
     public List<Orders> getOrders(){
        return  ordeRepository.findAll();
     }
+
     @GetMapping("{category}")
+    @PreAuthorize("hasAuthority('ORDER_READ')")
     public List<Orders> getOrdersByCategory(@PathVariable String category){
         return  ordeRepository.findByCategory(category);
     }
+
+    @PostMapping("/add")
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    public Orders postOrders(@RequestBody Orders orders){
+        return  ordeRepository.save(orders);
+    }
+
+    @DeleteMapping("/delete/{id}")
+    @PreAuthorize("hasAuthority('ORDER_DELETE')")
+    public void deleteOrder(@PathVariable(value = "id") Integer orderId){
+          ordeRepository.deleteById(orderId);
+    }
+
+
+
+
+
+
+
 
 
 

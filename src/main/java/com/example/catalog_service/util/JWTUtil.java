@@ -14,7 +14,7 @@ import java.util.Date;
 @Component
 public class JWTUtil {
 
-private  final long EXPIRATION_TIME= 1000*60*1;
+private  final long EXPIRATION_TIME= 1000*60*10;
 private final String SECRET="my-super-secret-key-si-lonag-as long-124534534534$$$####@234234";
 private  final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes());
 

@@ -1,16 +1,18 @@
 package com.example.catalog_service.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 
 @Entity
 @Data
@@ -25,11 +27,19 @@ public class Users implements UserDetails {
     private Long id;
     private String username;
     private String password;
-    private String role;
+
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role));
+        Set<SimpleGrantedAuthority> authorities = new HashSet<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_"+role.name()));
+        Set<SimpleGrantedAuthority> permissionAuthorities = role.getPermissionsSet().stream()
+                .map(p -> new SimpleGrantedAuthority(p.name()))
+                .collect(toSet());
+        authorities.addAll(permissionAuthorities);
+        return authorities;
     }
 
     @Override
@@ -52,7 +62,7 @@ public class Users implements UserDetails {
         return UserDetails.super.isEnabled();
     }
 
-    public Users(String username, String password, String role) {
+    public Users(String username, String password, Role role) {
         this.username = username;
         this.password = password;
         this.role = role;
